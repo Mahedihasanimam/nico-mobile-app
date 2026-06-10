@@ -1,4 +1,59 @@
 {
-  "name": "trackd",
-  "displayName": "trackd"
+  "expo": {
+    "name": "trackd",
+    "slug": "trackd",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./src/assets/Icons/avater.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.trackd.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Allow trackd to access your camera for QR code scanning.",
+        "NSLocationWhenInUseUsageDescription": "Allow trackd to access your location to show your position on the map.",
+        "NSPhotoLibraryUsageDescription": "Allow trackd to access your photo library to upload images."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.trackd.app",
+      "permissions": [
+        "CAMERA",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow trackd to access your camera for QR code scanning."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Allow trackd to use your location."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow trackd to access your photos to let you upload images."
+        }
+      ]
+    ]
+  }
 }

@@ -7,9 +7,9 @@ const App = () => {
   return (
     <>
       <SafeAreaProvider>
-          <SafeAreaView style={{flex: 1}} >
+        <SafeAreaView style={{flex: 1}}>
           <AppNavigation />
-          </SafeAreaView>
+        </SafeAreaView>
       </SafeAreaProvider>
     </>
   );

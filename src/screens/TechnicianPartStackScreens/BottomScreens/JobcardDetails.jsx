@@ -5,7 +5,7 @@ import { SvgXml } from 'react-native-svg';
 import tw from '../../../lib/tailwind';
 import { aboutIcon, Downarrow, imageupload, locationicon, rightArrow, successmodalIcon, videoUpload } from '../../../assets/Icons/icons';
 import TicketDetailsHeader from '../../../lib/components/TicketDetailsHeader';
-import { launchImageLibrary } from 'react-native-image-picker';
+import * as ImagePicker from 'expo-image-picker';
 
 const SuccessModal = ({ visible, onClose }) => (
     <Modal visible={visible} transparent>
@@ -50,22 +50,24 @@ const JobcardDetails = ({ navigation }) => {
         { label: 'Invoiced', value: 'Invoiced' },
     ];
 
-    const handleImagePick = () => {
-        launchImageLibrary({ mediaType: 'photo' }, (response) => {
-            if (response?.assets) {
-                setImage(response.assets[0].uri);
-                setValue('image', response.assets[0].uri);
-            }
+    const handleImagePick = async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
         });
+        if (!result.canceled) {
+            setImage(result.assets[0].uri);
+            setValue('image', result.assets[0].uri);
+        }
     };
 
-    const handleVideoPick = () => {
-        launchImageLibrary({ mediaType: 'video' }, (response) => {
-            if (response?.assets) {
-                setVideo(response.assets[0].uri);
-                setValue('video', response.assets[0].uri);
-            }
+    const handleVideoPick = async () => {
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Videos,
         });
+        if (!result.canceled) {
+            setVideo(result.assets[0].uri);
+            setValue('video', result.assets[0].uri);
+        }
     };
 
     const onSubmit = (data) => {

@@ -1,4 +1,4 @@
-import { View, Text, TouchableOpacity, LayoutAnimation, UIManager } from 'react-native';
+import { View, Text, TouchableOpacity, LayoutAnimation, UIManager, Platform } from 'react-native';
 import React, { useState } from 'react';
 import tw from '../../../lib/tailwind';
 import { SvgXml } from 'react-native-svg';

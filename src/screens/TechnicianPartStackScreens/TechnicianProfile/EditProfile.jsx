@@ -9,7 +9,7 @@ import {
     ScrollView,
 } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
-import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
+import * as ImagePicker from 'expo-image-picker';
 import tw from '../../../lib/tailwind';
 import { editicon } from '../../../assets/Icons/icons';
 import { SvgXml } from 'react-native-svg';
@@ -30,44 +30,40 @@ const EditProfile = () => {
     });
 
     const onSubmit = (data) => {
-        console.log("Form Data:", data);
-        Alert.alert("Profile Updated", "Your profile has been updated successfully.");
+        console.log('Form Data:', data);
+        Alert.alert('Profile Updated', 'Your profile has been updated successfully.');
     };
 
-    const openCamera = () => {
-        launchCamera(
-            {
-                mediaType: 'photo',
-                cameraType: 'back',
-                saveToPhotos: true,
-            },
-            (response) => {
-                if (response.didCancel) {
-                    console.log('User cancelled image picker');
-                } else if (response.errorCode) {
-                    console.log('Error: ', response.errorMessage);
-                } else {
-                    setImageUri(response.assets[0].uri);
-                }
-            }
-        );
+    const openCamera = async () => {
+        const { status } = await ImagePicker.requestCameraPermissionsAsync();
+        if (status !== 'granted') {
+            Alert.alert('Permission required', 'Camera permission is needed to take a photo.');
+            return;
+        }
+        const result = await ImagePicker.launchCameraAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true,
+            quality: 1,
+        });
+        if (!result.canceled) {
+            setImageUri(result.assets[0].uri);
+        }
     };
 
-    const openGallery = () => {
-        launchImageLibrary(
-            {
-                mediaType: 'photo',
-            },
-            (response) => {
-                if (response.didCancel) {
-                    console.log('User cancelled image picker');
-                } else if (response.errorCode) {
-                    console.log('Error: ', response.errorMessage);
-                } else {
-                    setImageUri(response.assets[0].uri);
-                }
-            }
-        );
+    const openGallery = async () => {
+        const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (status !== 'granted') {
+            Alert.alert('Permission required', 'Photo library permission is needed to pick an image.');
+            return;
+        }
+        const result = await ImagePicker.launchImageLibraryAsync({
+            mediaTypes: ImagePicker.MediaTypeOptions.Images,
+            allowsEditing: true,
+            quality: 1,
+        });
+        if (!result.canceled) {
+            setImageUri(result.assets[0].uri);
+        }
     };
 
     return (
@@ -82,19 +78,15 @@ const EditProfile = () => {
                             />
                         ) : (
                             <View style={tw`w-[100px] h-[100px] rounded-full bg-gray-300 justify-center items-center`}>
-                               
                                 <Image
                                     source={require('../../../assets/Icons/avater.png')}
                                     style={tw`w-full h-full rounded-full`}
                                 />
-
                                 <TouchableOpacity
                                     onPress={openCamera}
-                                    style={tw`absolute bottom-0 right-0 w-8 h-8  bg-white rounded-full items-center justify-center`}
+                                    style={tw`absolute bottom-0 right-0 w-8 h-8 bg-white rounded-full items-center justify-center`}
                                 >
-                                   
-                                        <SvgXml xml={editicon} />
-                                  
+                                    <SvgXml xml={editicon} />
                                 </TouchableOpacity>
                             </View>
                         )}
@@ -109,9 +101,7 @@ const EditProfile = () => {
                     <Text style={tw`text-[16px] pb-[3px] text-[#000000] font-semibold`}>Name</Text>
                     <Controller
                         control={control}
-                        rules={{
-                            required: 'Name is required',
-                        }}
+                        rules={{ required: 'Name is required' }}
                         render={({ field: { onChange, onBlur, value } }) => (
                             <TextInput
                                 placeholder="Name"
@@ -133,10 +123,7 @@ const EditProfile = () => {
                         control={control}
                         rules={{
                             required: 'Email is required',
-                            pattern: {
-                                value: /^\S+@\S+\.\S+$/,
-                                message: 'Invalid email format',
-                            },
+                            pattern: { value: /^\S+@\S+\.\S+$/, message: 'Invalid email format' },
                         }}
                         render={({ field: { onChange, onBlur, value } }) => (
                             <TextInput
@@ -159,9 +146,7 @@ const EditProfile = () => {
                     <Text style={tw`text-[16px] pb-[3px] text-[#000000] font-semibold`}>Organization</Text>
                     <Controller
                         control={control}
-                        rules={{
-                            required: 'Organization name is required',
-                        }}
+                        rules={{ required: 'Organization name is required' }}
                         render={({ field: { onChange, onBlur, value } }) => (
                             <TextInput
                                 placeholder="Enter your organization name"

@@ -1,31 +1,19 @@
-import { Text, View } from "react-native"
-import { Camera, useCameraDevice, useCodeScanner } from "react-native-vision-camera"
+import { CameraView } from 'expo-camera';
+import { View, Text } from 'react-native';
 
 function QRCodeScanner({ onSuccess }) {
-  const device = useCameraDevice('back')
-
-  const codeScanner = useCodeScanner({
-    codeTypes: ['qr', 'ean-13'],
-    onCodeScanned: (codes) => {
-      codes?.map(code=>{
-        console.log(code)
-        onSuccess(codes[0])
-      })
-    }
-  })
-  if(!device){
-    return <View>
-      <Text>Devices is not found</Text>
-    </View>
-  }
   return (
-    <Camera
-      style={{ height : 500, width : 500}}
-       codeScanner={codeScanner}
-       device={device}
-       isActive={true}
+    <CameraView
+      style={{ height: 500, width: 500 }}
+      facing="back"
+      onBarcodeScanned={(result) => {
+        onSuccess({ value: result.data });
+      }}
+      barcodeScannerSettings={{
+        barcodeTypes: ['qr'],
+      }}
     />
-  )
+  );
 }
 
-export default QRCodeScanner
+export default QRCodeScanner;

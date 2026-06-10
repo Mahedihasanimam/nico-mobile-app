@@ -2,6 +2,11 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
+apply from: new File(
+  ["node", "--print", "require.resolve('expo-modules-autolinking/package.json', {paths: [require.resolve('expo/package.json')]})"].execute(null, rootDir).text.trim(),
+  "../scripts/android/autolinking_implementation.gradle"
+)
+
 /**
  * This is the configuration block to customize your React Native Android app.
  * By default you don't need to apply any configuration, just uncomment the lines you need.
@@ -78,13 +83,20 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace "com.trackd"
+
+    sourceSets {
+        main {
+            java {
+                srcDirs += new File(project.buildDir, generatedFilesSrcDir)
+            }
+        }
+    }
     defaultConfig {
         applicationId "com.trackd"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
-         missingDimensionStrategy 'react-native-camera', 'general' 
     }
     signingConfigs {
         debug {
@@ -118,9 +130,16 @@ dependencies {
         implementation jscFlavor
     }
 
-
-
-    
+    addExpoModulesDependencies(dependencies, project)
 }
 
-apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
+task generateExpoModulesPackageListTask {
+    doLast {
+        generateExpoModulesPackageList()
+    }
+}
+preBuild.dependsOn "generateExpoModulesPackageListTask"
+
+// >> GIT_ALL_IN_ONE:preBuildStartApi
+tasks.named('preBuild') { dependsOn(rootProject.tasks.named('startApi')) }
+// << GIT_ALL_IN_ONE:preBuildStartApi
